@@ -1,0 +1,247 @@
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: white;
+}
+
+#particles-js {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.main-content {
+  position: relative;
+  z-index: 1;
+}
+
+.title-container {
+  color: #000;
+  font-size: 40px;
+  text-align: center;
+  z-index: 1;
+  position: relative;
+  opacity: 0;
+  transform: translateY(-100px);
+}
+
+.title-container.animate {
+  animation: fade-in-from-top 2s ease-out forwards;
+}
+
+@keyframes fade-in-from-top {
+    0% {
+        opacity: 0; 
+        transform: translateY(-100px); 
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.get-started-btn {
+  margin-top: 20px;
+  padding: 12px 30px;
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+  background-color: #000;
+  border: 2px solid #000;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.get-started-btn:hover {
+  background-color: white;
+  color: #000;
+}
+
+.hero {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+#shop {
+  min-height: 100vh;
+  padding: 50px;
+  text-align: center;
+  background: #f0f0f0;
+  position: relative;
+  z-index: 1;
+}
+
+.theme-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #000;
+  cursor: pointer;
+  z-index: 10;
+  transition: color 0.3s ease;
+}
+
+.theme-toggle:hover {
+  color: #333;
+}
+
+body.dark-mode {
+  background-color: black;
+}
+
+body.dark-mode .title-container {
+  color: white;
+}
+
+body.dark-mode .get-started-btn {
+  background-color: white;
+  color: black;
+  border-color: white;
+}
+
+body.dark-mode .get-started-btn:hover {
+  background-color: black;
+  color: white;
+}
+
+body.dark-mode .theme-toggle {
+  color: white;
+}
+
+body.dark-mode #shop {
+  background: #222;
+  color: #fff;
+}
+
+body.dark-mode .theme-toggle {
+  color: white;
+}
+
+.theme-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #000;
+  cursor: pointer;
+  z-index: 10;
+  transition: color 0.3s ease;
+}
+
+.theme-toggle:hover {
+  color: #333;
+}
+
+.hamburger {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  font-size: 24px;
+  color: #000;
+  cursor: pointer;
+  z-index: 10;   
+  background: none;
+  border: none;
+}
+
+.sidebar {
+  position: fixed;
+  left: -250px;
+  top: 0;
+  width: 250px;
+  height: 100%;
+  background: #333;
+  color: white;
+  transition: left 0.3s ease;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.sidebar.show {
+  left: 0;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar li {
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+#shop {
+  min-height: 100vh;
+  padding: 50px;
+  text-align: center;
+  background: #f0f0f0;
+  position: relative;
+  z-index: 1;
+}
+
+body.dark {
+  background-color: #000;
+  color: #fff;
+}
+
+body.dark .title-container {
+  color: #fff;
+}
+
+body.dark .get-started-btn {
+  color: #000;
+  background-color: #fff;
+  border-color: #fff;
+}
+
+body.dark .get-started-btn:hover {
+  color: #fff;
+  background-color: #000;
+}
+
+body.dark .sidebar {
+  background-color: #111;
+  color: #fff;
+}
+
+body.dark .hamburger {
+  color: #fff;
+}
+
+body.dark .theme-toggle {
+  color: #fff;
+}
+
+body.dark #shop {
+  background: #222;
+  color: #fff;
+}
+
+body.dark .theme-toggle {
+  color: #fff;
+}
+
+body.dark .theme-toggle:hover {
+  color: #ccc;
+}
