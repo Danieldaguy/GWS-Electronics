@@ -120,20 +120,20 @@
             
             <!-- Filter Buttons -->
             <div class="flex flex-wrap justify-center gap-2 mb-8">
-                <button onclick="filterProducts('all')" class="filter-btn active bg-primary text-white px-4 py-2 rounded-full hover:bg-primary-dark transition-colors">All</button>
-                <button onclick="filterProducts('pc-parts')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">PC Parts</button>
-                <button onclick="filterProducts('tablets')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Tablets</button>
-                <button onclick="filterProducts('phones')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Phones</button>
-                <button onclick="filterProducts('desktops')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Desktops</button>
-                <button onclick="filterProducts('laptops')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Laptops</button>
-                <button onclick="filterProducts('consoles')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Consoles</button>
-                <button onclick="filterProducts('power-supplies')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Power Supplies</button>
-                <button onclick="filterProducts('camera')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Camera</button>
-                <button onclick="filterProducts('servers')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Servers</button>
-                <button onclick="filterProducts('school-supplies')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">School Supplies</button>
-                <button onclick="filterProducts('video-games')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Video Games</button>
-                <button onclick="filterProducts('collectibles')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Collectibles</button>
-                <button onclick="filterProducts('extra')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Extra</button>
+                <button onclick="filterProducts(event, 'all')" class="filter-btn active bg-primary text-white px-4 py-2 rounded-full hover:bg-primary-dark transition-colors">All</button>
+                <button onclick="filterProducts(event, 'pc-parts')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">PC Parts</button>
+                <button onclick="filterProducts(event, 'tablets')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Tablets</button>
+                <button onclick="filterProducts(event, 'phones')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Phones</button>
+                <button onclick="filterProducts(event, 'desktops')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Desktops</button>
+                <button onclick="filterProducts(event, 'laptops')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Laptops</button>
+                <button onclick="filterProducts(event, 'consoles')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Consoles</button>
+                <button onclick="filterProducts(event, 'power-supplies')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Power Supplies</button>
+                <button onclick="filterProducts(event, 'camera')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Camera</button>
+                <button onclick="filterProducts(event, 'servers')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Servers</button>
+                <button onclick="filterProducts(event, 'school-supplies')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">School Supplies</button>
+                <button onclick="filterProducts(event, 'video-games')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Video Games</button>
+                <button onclick="filterProducts(event, 'collectibles')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Collectibles</button>
+                <button onclick="filterProducts(event, 'extra')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Extra</button>
             </div>
             
             <!-- Products Grid -->
@@ -321,8 +321,7 @@
                     <div class="space-y-2">
                         <a href="index.html" class="block text-gray-300 hover:text-white transition-colors">Home</a>
                         <a href="about.html" class="block text-gray-300 hover:text-white transition-colors">About Us</a>
-                        <a href="contact.html" class="block text-gray-300 hover:text-white transition-colors">Contact</a>
-                    </div>
+                        <a href="contact.html" class="block text-gray-300 hover:text-white transition-colors">Contact</a>                    <a href="admin.html" class="block text-gray-300 hover:text-white transition-colors">Admin</a>                    </div>
                 </div>
                 <div>
                     <h4 class="text-lg font-semibold mb-4">Contact Info</h4>

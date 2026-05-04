@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - GWS Electronics</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#3B82F6',
+                        'primary-dark': '#1E40AF',
+                        'light-blue': '#E0F2FE',
+                        'light-blue-dark': '#BAE6FD'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-white shadow-md fixed w-full top-0 z-50">
+        <nav class="container mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-primary text-white rounded-lg p-2">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">GWS Electronics</h1>
+                    <p class="text-sm text-gray-500">Admin Dashboard</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-3 items-center">
+                <a href="index.html" class="text-primary font-semibold hover:text-primary-dark">Home</a>
+                <a href="about.html" class="text-gray-600 hover:text-primary">About</a>
+                <a href="contact.html" class="text-gray-600 hover:text-primary">Contact</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 pt-32 pb-12">
+        <section class="max-w-5xl mx-auto">
+            <div class="bg-white shadow-lg rounded-3xl overflow-hidden border border-gray-200">
+                <div class="bg-primary text-white px-6 py-8">
+                    <h2 class="text-3xl font-bold">Admin Control Panel</h2>
+                    <p class="mt-2 text-sm text-blue-100 max-w-2xl">Securely log in to manage product listings and build the store inventory for the homepage.</p>
+                </div>
+                <div class="p-6 sm:p-10">
+                    <div id="login-section" class="space-y-6">
+                        <div class="bg-gray-50 rounded-2xl border border-gray-200 p-6">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">Administrator Login</h3>
+                            <form id="admin-login-form" class="space-y-5">
+                                <div>
+                                    <label for="admin-username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                                    <input id="admin-username" name="admin-username" type="text" autocomplete="username" required
+                                           class="w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" />
+                                </div>
+                                <div>
+                                    <label for="admin-password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                                    <input id="admin-password" name="admin-password" type="password" autocomplete="current-password" required
+                                           class="w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" />
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <button type="submit" class="inline-flex items-center justify-center rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary-dark transition">
+                                        Log In
+                                    </button>
+                                    <p class="text-sm text-gray-500">Need help? Check your credentials before proceeding.</p>
+                                </div>
+                                <p id="login-error" class="hidden text-sm text-red-600">Invalid username or password. Please try again.</p>
+                            </form>
+                        </div>
+                        <div class="rounded-2xl border border-blue-200 bg-blue-50 p-6">
+                            <h4 class="font-semibold text-gray-800 mb-2">Important</h4>
+                            <p class="text-sm text-gray-700 leading-relaxed">This admin panel stores listings in browser localStorage. Only authorized staff should access this page.</p>
+                        </div>
+                    </div>
+
+                    <div id="dashboard-section" class="hidden space-y-10">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-800">Create New Listing</h3>
+                                <p class="text-sm text-gray-500">Choose a category and provide the appropriate specs.</p>
+                            </div>
+                            <button id="admin-logout-btn" class="rounded-2xl border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">Log out</button>
+                        </div>
+
+                        <div class="grid gap-6 lg:grid-cols-2">
+                            <div class="space-y-6 rounded-3xl border border-gray-200 bg-gray-50 p-6 shadow-sm">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label for="listing-title" class="block text-sm font-medium text-gray-700">Listing Title</label>
+                                        <input id="listing-title" type="text" class="mt-2 w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="e.g. Ryzen 9 Custom Desktop" required />
+                                    </div>
+                                    <div>
+                                        <label for="listing-category" class="block text-sm font-medium text-gray-700">Category</label>
+                                        <select id="listing-category" class="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                                            <option value="">Select a category</option>
+                                            <option value="pc-parts">PC Parts</option>
+                                            <option value="laptops">Laptops</option>
+                                            <option value="phones">Phones</option>
+                                            <option value="tablets">Tablets</option>
+                                            <option value="desktops">Desktops</option>
+                                            <option value="consoles">Consoles</option>
+                                            <option value="power-supplies">Power Supplies</option>
+                                            <option value="camera">Camera</option>
+                                            <option value="servers">Servers</option>
+                                            <option value="school-supplies">School Supplies</option>
+                                            <option value="video-games">Video Games</option>
+                                            <option value="collectibles">Collectibles</option>
+                                            <option value="extra">Extra</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="listing-price" class="block text-sm font-medium text-gray-700">Price (USD)</label>
+                                        <input id="listing-price" type="number" min="0" step="0.01" class="mt-2 w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="e.g. 1499.99" required />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Product Image</label>
+                                        <div id="listing-image-dropzone" class="mt-2 w-full rounded-2xl border-2 border-dashed border-gray-300 px-4 py-8 text-center cursor-pointer hover:border-primary hover:bg-blue-50 transition">
+                                            <svg class="w-8 h-8 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                            </svg>
+                                            <p class="text-sm text-gray-600">Drag and drop your image here or click to select</p>
+                                            <p class="text-xs text-gray-500 mt-1">PNG, JPG, GIF up to 5MB</p>
+                                            <input id="listing-image" type="file" accept="image/*" class="hidden" required />
+                                        </div>
+                                        <div id="image-preview" class="mt-3 hidden">
+                                            <img id="preview-img" src="" alt="Preview" class="w-full h-32 object-cover rounded-2xl" />
+                                            <button type="button" id="clear-image-btn" class="mt-2 text-sm text-red-600 hover:text-red-700">Remove image</button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label for="listing-condition" class="block text-sm font-medium text-gray-700">Condition</label>
+                                        <select id="listing-condition" class="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                                            <option value="">Select condition</option>
+                                            <option value="new">New</option>
+                                            <option value="like-new">Like New</option>
+                                            <option value="used">Used</option>
+                                            <option value="not-working">Not Working/Scrap</option>
+                                        </select>
+                                    </div>
+                                    <div id="not-working-reason" class="hidden">
+                                        <label for="not-working-details" class="block text-sm font-medium text-gray-700">What's not working?</label>
+                                        <input id="not-working-details" type="text" class="mt-2 w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="e.g., Broken screen, Won't turn on, Missing parts" />
+                                    </div>
+                                    <div>
+                                        <label for="listing-description" class="block text-sm font-medium text-gray-700">Description</label>
+                                        <textarea id="listing-description" rows="3" class="mt-2 w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none" placeholder="Brief details about this listing" required></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-6 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
+                                <div>
+                                    <h4 class="text-lg font-semibold text-gray-800">Category-Specific Specs</h4>
+                                    <p class="mt-1 text-sm text-gray-500">Fields will update when you select a category.</p>
+                                </div>
+                                <div id="category-specs" class="space-y-4"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-3 sm:flex-row sm:justify-between">
+                            <button id="save-listing-btn" class="rounded-2xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-primary-dark transition">Save Listing</button>
+                            <button id="clear-listing-btn" class="rounded-2xl border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">Clear Form</button>
+                        </div>
+                        <p id="listing-feedback" class="hidden rounded-2xl border border-green-200 bg-green-50 px-5 py-3 text-sm text-green-700"></p>
+
+                        <section class="rounded-3xl border border-gray-200 bg-gray-50 p-6 shadow-sm">
+                            <div class="flex items-center justify-between gap-4 mb-6">
+                                <div>
+                                    <h4 class="text-xl font-semibold text-gray-800">Current Listings</h4>
+                                    <p class="text-sm text-gray-500">Manage the listings that appear on the homepage.</p>
+                                </div>
+                            </div>
+                            <div id="listing-table" class="space-y-4"></div>
+                            <p id="empty-listing-message" class="text-center text-gray-500">No listings yet. Create one to populate the homepage.</p>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-10">
+        <div class="container mx-auto px-4 text-center text-sm text-gray-300">
+            <p>GWS Electronics admin panel. Listings are stored in your browser local storage.</p>
+        </div>
+    </footer>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

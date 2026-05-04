@@ -1,0 +1,465 @@
+const ADMIN_USERNAME_HASH = 'a038affa27f928a8b7debb7d31638a0de8c82c3734594359346cacfe15eb5da6'; // gwselectro
+const ADMIN_PASSWORD_HASH = '46dc5a4c9ca39c628727770a5f150c27830dabf9b4e36ec32815a2af36ec5449'; // GWS@dmin2026!
+const LISTINGS_STORAGE_KEY = 'gwselectronics_products';
+
+const loginSection = document.getElementById('login-section');
+const dashboardSection = document.getElementById('dashboard-section');
+const loginForm = document.getElementById('admin-login-form');
+const loginError = document.getElementById('login-error');
+const logoutBtn = document.getElementById('admin-logout-btn');
+const listingCategory = document.getElementById('listing-category');
+const categorySpecsContainer = document.getElementById('category-specs');
+const saveListingBtn = document.getElementById('save-listing-btn');
+const clearListingBtn = document.getElementById('clear-listing-btn');
+const feedbackMessage = document.getElementById('listing-feedback');
+const listingTable = document.getElementById('listing-table');
+const emptyListingMessage = document.getElementById('empty-listing-message');
+const listingCondition = document.getElementById('listing-condition');
+const notWorkingReason = document.getElementById('not-working-reason');
+const imageDropzone = document.getElementById('listing-image-dropzone');
+const imageInput = document.getElementById('listing-image');
+const imagePreview = document.getElementById('image-preview');
+const previewImg = document.getElementById('preview-img');
+const clearImageBtn = document.getElementById('clear-image-btn');
+
+let selectedImageFile = null;
+
+const categoryFields = {
+    'desktops': [
+        { name: 'cpu', label: 'CPU' },
+        { name: 'gpu', label: 'GPU' },
+        { name: 'ram', label: 'RAM' },
+        { name: 'storage', label: 'Storage' },
+        { name: 'operatingSystem', label: 'Operating System' }
+    ],
+    'laptops': [
+        { name: 'cpu', label: 'CPU' },
+        { name: 'ram', label: 'RAM' },
+        { name: 'storage', label: 'Storage' },
+        { name: 'screenSize', label: 'Screen Size' },
+        { name: 'operatingSystem', label: 'Operating System' }
+    ],
+    'phones': [
+        { name: 'operatingSystem', label: 'Operating System' },
+        { name: 'storage', label: 'Storage' },
+        { name: 'screenSize', label: 'Screen Size' },
+        { name: 'camera', label: 'Camera' }
+    ],
+    'tablets': [
+        { name: 'operatingSystem', label: 'Operating System' },
+        { name: 'storage', label: 'Storage' },
+        { name: 'screenSize', label: 'Screen Size' }
+    ],
+    'consoles': [
+        { name: 'model', label: 'Console Model' },
+        { name: 'storage', label: 'Storage' },
+        { name: 'controllerCount', label: 'Controller Count' },
+        { name: 'connectivity', label: 'Connectivity' },
+        { name: 'generation', label: 'Generation' }
+    ],
+    'servers': [
+        { name: 'cpu', label: 'CPU' },
+        { name: 'ram', label: 'RAM' },
+        { name: 'storage', label: 'Storage' },
+        { name: 'rackUnits', label: 'Rack Units' },
+        { name: 'redundancy', label: 'Redundancy' },
+        { name: 'networking', label: 'Networking' }
+    ],
+    'pc-parts': [
+        { name: 'partType', label: 'Part Type' },
+        { name: 'compatibility', label: 'Compatibility' },
+        { name: 'brand', label: 'Brand' }
+    ],
+    'camera': [
+        { name: 'cameraType', label: 'Camera Type' },
+        { name: 'megapixels', label: 'Megapixels' },
+        { name: 'videoResolution', label: 'Video Resolution' }
+    ],
+    'power-supplies': [
+        { name: 'wattage', label: 'Wattage' },
+        { name: 'efficiency', label: 'Efficiency Rating', type: 'select', options: ['80+ Bronze', '80+ Silver', '80+ Gold', '80+ Platinum', '80+ Titanium'] },
+        { name: 'modular', label: 'Modular' },
+        { name: 'formFactor', label: 'Form Factor' }
+    ],
+    'video-games': [
+        { name: 'platform', label: 'Platform' },
+        { name: 'genre', label: 'Genre' },
+        { name: 'format', label: 'Format' },
+        { name: 'releaseYear', label: 'Release Year' }
+    ],
+    'collectibles': [
+        { name: 'itemType', label: 'Item Type' },
+        { name: 'condition', label: 'Condition' },
+        { name: 'rarity', label: 'Rarity' },
+        { name: 'includedAccessories', label: 'Included Accessories' }
+    ],
+    'school-supplies': [
+        { name: 'type', label: 'Type' },
+        { name: 'purpose', label: 'Purpose' },
+        { name: 'gradeLevel', label: 'Grade Level' },
+        { name: 'quantity', label: 'Quantity' }
+    ],
+    'extra': [
+        { name: 'detailA', label: 'Detail A' },
+        { name: 'detailB', label: 'Detail B' }
+    ]
+};
+
+let listings = [];
+
+async function hashText(text) {
+    const encoder = new TextEncoder();
+    const buffer = encoder.encode(text);
+    const digest = await crypto.subtle.digest('SHA-256', buffer);
+    return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function verifyCredentials(username, password) {
+    const usernameHash = await hashText(username);
+    const passwordHash = await hashText(password);
+    return usernameHash === ADMIN_USERNAME_HASH && passwordHash === ADMIN_PASSWORD_HASH;
+}
+
+function isLoggedIn() {
+    return sessionStorage.getItem('gwselectronics_admin_logged_in') === 'true';
+}
+
+function setLoggedIn() {
+    sessionStorage.setItem('gwselectronics_admin_logged_in', 'true');
+}
+
+function clearLogin() {
+    sessionStorage.removeItem('gwselectronics_admin_logged_in');
+}
+
+function loadListings() {
+    try {
+        const saved = localStorage.getItem(LISTINGS_STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+        console.error('Could not load listings:', error);
+        return [];
+    }
+}
+
+function saveListings() {
+    try {
+        localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(listings));
+    } catch (error) {
+        console.error('Could not save listings:', error);
+    }
+}
+
+function showSection() {
+    if (isLoggedIn()) {
+        loginSection.classList.add('hidden');
+        dashboardSection.classList.remove('hidden');
+        listings = loadListings();
+        renderListingTable();
+    } else {
+        loginSection.classList.remove('hidden');
+        dashboardSection.classList.add('hidden');
+    }
+}
+
+function setCategoryFields(category) {
+    categorySpecsContainer.innerHTML = '';
+    const fields = categoryFields[category] || [
+        { name: 'specA', label: 'Specification A' },
+        { name: 'specB', label: 'Specification B' }
+    ];
+
+    fields.forEach(field => {
+        const fieldWrapper = document.createElement('div');
+        if (field.type === 'select') {
+            const options = field.options.map(opt => `<option value="${opt}">${opt}</option>`).join('');
+            fieldWrapper.innerHTML = `
+                <label for="spec-${field.name}" class="block text-sm font-medium text-gray-700">${field.label}</label>
+                <select id="spec-${field.name}" name="spec-${field.name}" class="mt-2 w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <option value="">Select ${field.label.toLowerCase()}</option>
+                    ${options}
+                </select>
+            `;
+        } else {
+            fieldWrapper.innerHTML = `
+                <label for="spec-${field.name}" class="block text-sm font-medium text-gray-700">${field.label}</label>
+                <input id="spec-${field.name}" name="spec-${field.name}" type="text" class="mt-2 w-full rounded-2xl border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Enter ${field.label.toLowerCase()}" />
+            `;
+        }
+        fieldWrapper.className = 'rounded-2xl bg-white border border-gray-200 p-4';
+        categorySpecsContainer.appendChild(fieldWrapper);
+    });
+}
+
+function handleImageDropzone() {
+    imageDropzone.addEventListener('click', () => imageInput.click());
+    imageDropzone.addEventListener('dragover', e => {
+        e.preventDefault();
+        imageDropzone.classList.add('bg-blue-50', 'border-primary');
+    });
+    imageDropzone.addEventListener('dragleave', () => {
+        imageDropzone.classList.remove('bg-blue-50', 'border-primary');
+    });
+    imageDropzone.addEventListener('drop', e => {
+        e.preventDefault();
+        imageDropzone.classList.remove('bg-blue-50', 'border-primary');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            imageInput.files = files;
+            processImageFile(files[0]);
+        }
+    });
+    imageInput.addEventListener('change', e => {
+        if (e.target.files.length > 0) {
+            processImageFile(e.target.files[0]);
+        }
+    });
+    clearImageBtn.addEventListener('click', e => {
+        e.preventDefault();
+        selectedImageFile = null;
+        imageInput.value = '';
+        imagePreview.classList.add('hidden');
+        imageDropzone.classList.remove('hidden');
+    });
+}
+
+function processImageFile(file) {
+    if (!file.type.startsWith('image/')) {
+        showFeedback('Please select a valid image file.', 'red');
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        showFeedback('Image size must be less than 5MB.', 'red');
+        return;
+    }
+    selectedImageFile = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+        previewImg.src = e.target.result;
+        imagePreview.classList.remove('hidden');
+        imageDropzone.classList.add('hidden');
+    };
+    reader.readAsDataURL(file);
+}
+
+function renderListingTable() {
+    listingTable.innerHTML = '';
+
+    if (listings.length === 0) {
+        emptyListingMessage.classList.remove('hidden');
+        return;
+    }
+
+    emptyListingMessage.classList.add('hidden');
+
+    listings.forEach(listing => {
+        const block = document.createElement('div');
+        block.className = 'rounded-3xl border border-gray-200 bg-white p-5 shadow-sm';
+        const conditionLabel = listing.condition ? listing.condition.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A';
+        const notWorkingText = listing.notWorkingDetails ? ` (${listing.notWorkingDetails})` : '';
+        block.innerHTML = `
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div class="space-y-1">
+                    <h4 class="text-lg font-semibold text-gray-900">${listing.title}</h4>
+                    <p class="text-sm text-gray-500">Category: <span class="font-medium text-gray-700">${listing.category}</span></p>
+                    <p class="text-sm text-gray-500">Price: <span class="font-medium text-gray-700">$${Number(listing.price).toFixed(2)}</span></p>
+                    <p class="text-sm text-gray-500">Condition: <span class="font-medium text-gray-700">${conditionLabel}${notWorkingText}</span></p>
+                </div>
+                <div class="flex gap-3 flex-wrap">
+                    <button data-id="${listing.id}" class="delete-listing-btn rounded-2xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 transition">Remove</button>
+                </div>
+            </div>
+            <div class="mt-4 grid gap-3 md:grid-cols-3">
+                <div class="space-y-2">
+                    ${listing.imageBase64 ? `<img src="${listing.imageBase64}" alt="${listing.title}" class="w-full h-32 object-cover rounded-lg" />` : '<p class="text-gray-400 text-sm">No image</p>'}
+                    <p class="text-sm text-gray-700">${listing.description}</p>
+                </div>
+                <div class="space-y-2 text-sm text-gray-700">
+                    <div class="font-semibold text-gray-900">Specs</div>
+                    ${renderSpecsHtml(listing.specs)}
+                </div>
+                <div class="space-y-2 text-sm text-gray-700">
+                    <div class="font-semibold text-gray-900">Details</div>
+                    <p><span class="font-medium">ID:</span> ${listing.id}</p>
+                    <p><span class="font-medium">Created:</span> ${new Date(listing.createdAt).toLocaleDateString()}</p>
+                </div>
+            </div>
+        `;
+        listingTable.appendChild(block);
+    });
+
+    document.querySelectorAll('.delete-listing-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            const listingId = button.dataset.id;
+            removeListing(listingId);
+        });
+    });
+}
+
+function renderSpecsHtml(specs) {
+    if (!specs || Object.keys(specs).length === 0) {
+        return '<p class="text-gray-500">No additional specs provided.</p>';
+    }
+    return Object.entries(specs).map(([key, value]) => {
+        if (!value) return '';
+        return `<p><span class="font-medium text-gray-700">${formatSpecLabel(key)}:</span> ${escapeHtml(value)}</p>`;
+    }).join('');
+}
+
+function formatSpecLabel(key) {
+    return key
+        .replace(/([A-Z])/g, ' $1')
+        .replace(/^./, str => str.toUpperCase())
+        .replace(/-/g, ' ');
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"]+/g, match => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;'
+    })[match]);
+}
+
+function removeListing(listingId) {
+    listings = listings.filter(entry => String(entry.id) !== String(listingId));
+    saveListings();
+    renderListingTable();
+    showFeedback('Listing removed successfully.', 'green');
+}
+
+function showFeedback(message, type = 'green') {
+    feedbackMessage.textContent = message;
+    feedbackMessage.classList.remove('hidden', 'border-green-200', 'bg-green-50', 'text-green-700', 'border-red-200', 'bg-red-50', 'text-red-700');
+    if (type === 'red') {
+        feedbackMessage.classList.add('border-red-200', 'bg-red-50', 'text-red-700');
+    } else {
+        feedbackMessage.classList.add('border-green-200', 'bg-green-50', 'text-green-700');
+    }
+    setTimeout(() => feedbackMessage.classList.add('hidden'), 5000);
+}
+
+function gatherListingData() {
+    const title = document.getElementById('listing-title').value.trim();
+    const category = listingCategory.value;
+    const price = document.getElementById('listing-price').value.trim();
+    const description = document.getElementById('listing-description').value.trim();
+    const condition = listingCondition.value;
+    const notWorkingDetails = notWorkingReason.classList.contains('hidden') ? '' : document.getElementById('not-working-details').value.trim();
+
+    const specs = {};
+    categorySpecsContainer.querySelectorAll('input, select').forEach(field => {
+        const key = field.id.replace('spec-', '');
+        specs[key] = field.value.trim();
+    });
+
+    return { title, category, price, description, condition, notWorkingDetails, specs };
+}
+
+function validateListing(data) {
+    if (!data.title) return 'Please provide a listing title.';
+    if (!data.category) return 'Please select a category.';
+    if (!data.price || Number(data.price) < 0) return 'Please provide a valid price.';
+    if (!selectedImageFile) return 'Please select an image.';
+    if (!data.description) return 'Please provide a description.';
+    if (!data.condition) return 'Please select a condition.';
+    if (data.condition === 'not-working' && !data.notWorkingDetails) return 'Please specify what\'s not working.';
+    return '';
+}
+
+function clearListingForm() {
+    document.getElementById('listing-title').value = '';
+    listingCategory.value = '';
+    document.getElementById('listing-price').value = '';
+    document.getElementById('listing-description').value = '';
+    listingCondition.value = '';
+    notWorkingReason.classList.add('hidden');
+    document.getElementById('not-working-details').value = '';
+    selectedImageFile = null;
+    imageInput.value = '';
+    imagePreview.classList.add('hidden');
+    imageDropzone.classList.remove('hidden');
+    categorySpecsContainer.innerHTML = '';
+    feedbackMessage.classList.add('hidden');
+}
+
+function addListing(event) {
+    event.preventDefault();
+    const data = gatherListingData();
+    const error = validateListing(data);
+    if (error) {
+        showFeedback(error, 'red');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = e => {
+        const newListing = {
+            id: Date.now(),
+            title: data.title,
+            category: data.category,
+            price: Number(data.price),
+            imageBase64: e.target.result,
+            image: e.target.result,
+            description: data.description,
+            condition: data.condition,
+            notWorkingDetails: data.notWorkingDetails,
+            specs: data.specs,
+            createdAt: new Date().toISOString()
+        };
+
+        listings.unshift(newListing);
+        saveListings();
+        renderListingTable();
+        clearListingForm();
+        showFeedback('Listing created successfully. It will appear on the homepage.', 'green');
+    };
+    reader.readAsDataURL(selectedImageFile);
+}
+
+async function handleLogin(event) {
+    event.preventDefault();
+    loginError.classList.add('hidden');
+    const username = document.getElementById('admin-username').value.trim();
+    const password = document.getElementById('admin-password').value.trim();
+
+    if (!username || !password) {
+        loginError.textContent = 'Both username and password are required.';
+        loginError.classList.remove('hidden');
+        return;
+    }
+
+    const valid = await verifyCredentials(username, password);
+    if (!valid) {
+        loginError.textContent = 'Invalid username or password. Please try again.';
+        loginError.classList.remove('hidden');
+        return;
+    }
+
+    setLoggedIn();
+    loginForm.reset();
+    showSection();
+}
+
+function handleLogout() {
+    clearLogin();
+    showSection();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    loginForm.addEventListener('submit', handleLogin);
+    logoutBtn.addEventListener('click', handleLogout);
+    listingCategory.addEventListener('change', () => setCategoryFields(listingCategory.value));
+    listingCondition.addEventListener('change', () => {
+        if (listingCondition.value === 'not-working') {
+            notWorkingReason.classList.remove('hidden');
+        } else {
+            notWorkingReason.classList.add('hidden');
+        }
+    });
+    handleImageDropzone();
+    saveListingBtn.addEventListener('click', addListing);
+    clearListingBtn.addEventListener('click', clearListingForm);
+    showSection();
+});

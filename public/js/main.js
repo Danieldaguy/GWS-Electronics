@@ -1,67 +1,44 @@
-// Sample product data - can be replaced with API call
-const products = [
-    // PC Parts
-    { id: 1, name: 'AMD Ryzen 7 5700X', category: 'pc-parts', price: 299.99, image: 'https://picsum.photos/300/300?random=1', description: 'High-performance processor for gaming and productivity' },
-    { id: 2, name: 'NVIDIA RTX 4070', category: 'pc-parts', price: 599.99, image: 'https://picsum.photos/300/300?random=2', description: 'Advanced graphics card for gaming and creation' },
-    { id: 3, name: '32GB DDR5 RAM Kit', category: 'pc-parts', price: 199.99, image: 'https://picsum.photos/300/300?random=3', description: 'Fast memory for multitasking and gaming' },
-    
-    // Laptops
-    { id: 4, name: 'Dell XPS 13', category: 'laptops', price: 1299.99, image: 'https://picsum.photos/300/300?random=4', description: 'Ultraportable laptop with stunning display' },
-    { id: 5, name: 'MacBook Pro M3', category: 'laptops', price: 1999.99, image: 'https://picsum.photos/300/300?random=5', description: 'Powerful laptop for creative professionals' },
-    
-    // Phones
-    { id: 6, name: 'iPhone 15 Pro', category: 'phones', price: 999.99, image: 'https://picsum.photos/300/300?random=6', description: 'Latest flagship smartphone from Apple' },
-    { id: 7, name: 'Samsung Galaxy S24', category: 'phones', price: 899.99, image: 'https://picsum.photos/300/300?random=7', description: 'Advanced Android smartphone with great camera' },
-    
-    // Tablets
-    { id: 8, name: 'iPad Pro 12.9', category: 'tablets', price: 1199.99, image: 'https://picsum.photos/300/300?random=8', description: 'Professional tablet with M2 chip' },
-    
-    // Desktops
-    { id: 9, name: 'Pre-built Gaming PC', category: 'desktops', price: 1699.99, image: 'https://picsum.photos/300/300?random=9', description: 'Ready-to-game desktop with RTX 4080' },
-    
-    // Consoles
-    { id: 10, name: 'PlayStation 5', category: 'consoles', price: 499.99, image: 'https://picsum.photos/300/300?random=10', description: 'Latest gaming console from Sony' },
-    { id: 11, name: 'Xbox Series X', category: 'consoles', price: 499.99, image: 'https://picsum.photos/300/300?random=11', description: 'Most powerful gaming console' },
-    
-    // Power Supplies
-    { id: 12, name: '1000W Modular PSU', category: 'power-supplies', price: 149.99, image: 'https://picsum.photos/300/300?random=12', description: 'Reliable power supply for high-end builds' },
-    
-    // Camera
-    { id: 13, name: 'Canon EOS R5', category: 'camera', price: 3899.99, image: 'https://picsum.photos/300/300?random=13', description: 'Professional mirrorless camera' },
-    
-    // Servers
-    { id: 14, name: 'Dell PowerEdge R750', category: 'servers', price: 4999.99, image: 'https://picsum.photos/300/300?random=14', description: 'Enterprise-grade server' },
-    
-    // School Supplies
-    { id: 15, name: 'iPad for Education', category: 'school-supplies', price: 329.99, image: 'https://picsum.photos/300/300?random=15', description: 'Educational tablet for students' },
-    
-    // Video Games
-    { id: 16, name: 'Elden Ring', category: 'video-games', price: 59.99, image: 'https://picsum.photos/300/300?random=16', description: 'Award-winning action RPG' },
-    
-    // Collectibles
-    { id: 17, name: 'Limited Edition Gaming Headset', category: 'collectibles', price: 199.99, image: 'https://picsum.photos/300/300?random=17', description: 'Rare collectible gaming headset' },
-    
-    // Extra
-    { id: 18, name: 'USB-C Hub', category: 'extra', price: 49.99, image: 'https://picsum.photos/300/300?random=18', description: 'Multi-port connectivity hub' },
-];
-
+const PRODUCTS_STORAGE_KEY = 'gwselectronics_products';
+let products = [];
 let currentFilter = 'all';
+
+function loadProducts() {
+    try {
+        const saved = localStorage.getItem(PRODUCTS_STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+        console.error('Failed to load saved products:', error);
+        return [];
+    }
+}
+
+function saveProducts() {
+    try {
+        localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
+    } catch (error) {
+        console.error('Failed to save products:', error);
+    }
+}
 
 // Initialize the page
 document.addEventListener('DOMContentLoaded', () => {
+    products = loadProducts();
     displayProducts(products);
     setupMobileMenu();
     
     // Add click outside modal to close
-    document.getElementById('product-modal').addEventListener('click', (e) => {
-        if (e.target === document.getElementById('product-modal')) {
-            closeModal();
-        }
-    });
+    const modal = document.getElementById('product-modal');
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    }
 });
 
 // Filter products
-function filterProducts(category) {
+function filterProducts(event, category) {
     currentFilter = category;
     
     // Update button styles
@@ -70,8 +47,11 @@ function filterProducts(category) {
         btn.classList.add('bg-gray-200', 'text-gray-700');
     });
     
-    event.target.classList.add('active', 'bg-primary', 'text-white');
-    event.target.classList.remove('bg-gray-200', 'text-gray-700');
+    const clickedBtn = event.currentTarget || event.target;
+    if (clickedBtn) {
+        clickedBtn.classList.add('active', 'bg-primary', 'text-white');
+        clickedBtn.classList.remove('bg-gray-200', 'text-gray-700');
+    }
     
     // Filter and display products
     if (category === 'all') {
