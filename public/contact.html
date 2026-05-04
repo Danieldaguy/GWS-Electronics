@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact GWS Electronics - Get in Touch</title>
+    <meta name="description" content="Contact GWS Electronics with questions or inquiries. We're here to help!">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/index.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#3B82F6',
+                        'primary-dark': '#1E40AF',
+                        'light-blue': '#E0F2FE',
+                        'light-blue-dark': '#BAE6FD'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-md fixed w-full top-0 z-50">
+        <nav class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-primary text-white rounded-lg p-2">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">GWS Electronics</h1>
+                        <p class="text-xs text-gray-500">Quality Electronics</p>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex space-x-6">
+                    <a href="index.html" class="text-gray-600 hover:text-primary transition-colors">Home</a>
+                    <a href="about.html" class="text-gray-600 hover:text-primary transition-colors">About</a>
+                    <a href="contact.html" class="text-primary font-semibold hover:text-primary-dark transition-colors">Contact</a>
+                </div>
+                
+                <button id="mobile-menu-btn" class="md:hidden text-gray-600 hover:text-primary">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4">
+                <a href="index.html" class="block py-2 text-gray-600 hover:text-primary transition-colors">Home</a>
+                <a href="about.html" class="block py-2 text-gray-600 hover:text-primary transition-colors">About</a>
+                <a href="contact.html" class="block py-2 text-primary font-semibold">Contact</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-primary to-blue-600 text-white py-20 mt-16">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl md:text-6xl font-bold mb-6">Contact Us</h2>
+            <p class="text-xl md:text-2xl opacity-90">We'd love to hear from you. Get in touch with our team today!</p>
+        </div>
+    </section>
+
+    <!-- Contact Info Cards -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="max-w-2xl mx-auto mb-12 text-center">
+                <div>
+                    <div class="bg-primary text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                        </svg>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-800 mb-2">Email</h4>
+                    <p class="text-gray-600 mb-2">gwselectronics@gmail.com</p>
+                    <p class="text-gray-500 text-sm">We'll respond within 24 hours</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Form -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="max-w-2xl mx-auto">
+                <h3 class="text-3xl font-bold text-gray-800 mb-8 text-center">Send us a Message</h3>
+                
+                <!-- Success Message -->
+                <div id="contact-success-message" class="hidden bg-green-100 border border-green-400 text-green-700 px-6 py-4 rounded-lg mb-6 animate-fade-in">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium">Thanks! We'll get back to you soon.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Error Message -->
+                <div id="contact-error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-6 py-4 rounded-lg mb-6 animate-fade-in">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <svg class="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium" id="contact-error-text">Something went wrong. Please try again.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg p-8 shadow-md">
+                    <form id="contact-page-form" method="POST" class="space-y-6" novalidate>
+                        <!-- Honeypot field -->
+                        <input type="text" name="website" id="website" style="display:none" tabindex="-1" autocomplete="off">
+                        
+                        <!-- Name Field -->
+                        <div>
+                            <label for="contact-name" class="block text-sm font-medium text-gray-700 mb-2">Name <span class="text-red-500">*</span></label>
+                            <input type="text" id="contact-name" name="name" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
+                                   aria-describedby="contact-name-error">
+                            <div id="contact-name-error" class="hidden text-red-600 text-sm mt-1" role="alert"></div>
+                        </div>
+                        
+                        <!-- Email Field -->
+                        <div>
+                            <label for="contact-email" class="block text-sm font-medium text-gray-700 mb-2">Email <span class="text-red-500">*</span></label>
+                            <input type="email" id="contact-email" name="email" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
+                                   aria-describedby="contact-email-error">
+                            <div id="contact-email-error" class="hidden text-red-600 text-sm mt-1" role="alert"></div>
+                        </div>
+                        
+                        <!-- Phone Field -->
+                        <div>
+                            <label for="contact-phone" class="block text-sm font-medium text-gray-700 mb-2">Phone (Optional)</label>
+                            <input type="tel" id="contact-phone" name="phone"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors">
+                        </div>
+                        
+                        <!-- Subject Field -->
+                        <div>
+                            <label for="contact-subject" class="block text-sm font-medium text-gray-700 mb-2">Subject <span class="text-red-500">*</span></label>
+                            <select id="contact-subject" name="subject" required
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
+                                    aria-describedby="contact-subject-error">
+                                <option value="">Select a subject</option>
+                                <option value="product-inquiry">Product Inquiry</option>
+                                <option value="order-issue">Order Issue</option>
+                                <option value="technical-support">Technical Support</option>
+                                <option value="feedback">Feedback</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <div id="contact-subject-error" class="hidden text-red-600 text-sm mt-1" role="alert"></div>
+                        </div>
+                        
+                        <!-- Message Field -->
+                        <div>
+                            <label for="contact-message" class="block text-sm font-medium text-gray-700 mb-2">Message <span class="text-red-500">*</span></label>
+                            <textarea id="contact-message" name="message" rows="6" required minlength="10"
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors resize-vertical"
+                                      aria-describedby="contact-message-error"
+                                      placeholder="Tell us what we can help you with..."></textarea>
+                            <div id="contact-message-error" class="hidden text-red-600 text-sm mt-1" role="alert"></div>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <button type="submit" id="contact-submit-btn"
+                                class="w-full bg-primary text-white py-3 px-6 rounded-lg hover:bg-primary-dark transition-colors font-semibold flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span id="contact-submit-text">Send Message</span>
+                            <svg id="contact-submit-spinner" class="hidden animate-spin ml-2 w-5 h-5" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-gray-800 mb-12 text-center">Frequently Asked Questions</h3>
+            <div class="max-w-3xl mx-auto space-y-6">
+                <div class="bg-light-blue rounded-lg p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-2">How long does it take to respond to inquiries?</h4>
+                    <p class="text-gray-600">We aim to respond to all inquiries within 24 hours via email.</p>
+                </div>
+                
+                <div class="bg-light-blue rounded-lg p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-2">What payment methods do you accept?</h4>
+                    <p class="text-gray-600">We accept all major credit cards, PayPal, and other payment methods through our eBay listings and secure platform.</p>
+                </div>
+                
+                <div class="bg-light-blue rounded-lg p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-2">Do you offer technical support?</h4>
+                    <p class="text-gray-600">Yes! Our technical support team can help with product selection, compatibility questions, and troubleshooting guidance.</p>
+                </div>
+                
+                <div class="bg-light-blue rounded-lg p-6">
+                    <h4 class="text-xl font-semibold text-gray-800 mb-2">Can I return items?</h4>
+                    <p class="text-gray-600">Return policies vary depending on the item and seller. Please check the specific listing or contact us for details.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="bg-gradient-to-r from-primary to-blue-600 text-white py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-3xl font-bold mb-6">Ready to Shop?</h3>
+            <p class="text-xl mb-8 opacity-90">Browse our extensive catalog of quality electronics</p>
+            <a href="index.html" class="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors inline-block">
+                Back to Shop
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="bg-primary text-white rounded-lg p-2">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold">GWS Electronics</h3>
+                    </div>
+                    <p class="text-gray-300">Your trusted partner for quality electronics and exceptional service.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <div class="space-y-2">
+                        <a href="index.html" class="block text-gray-300 hover:text-white transition-colors">Home</a>
+                        <a href="about.html" class="block text-gray-300 hover:text-white transition-colors">About Us</a>
+                        <a href="contact.html" class="block text-gray-300 hover:text-white transition-colors">Contact</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contact Info</h4>
+                    <p class="text-gray-300 mb-2">Email: gwselectronics@gmail.com</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 GWS Electronics. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize EmailJS
+        emailjs.init('RZf14MO16obWVRkvY');
+
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        
+        // Close menu when a link is clicked
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+
+        // Contact form handling
+        const contactForm = document.getElementById('contact-page-form');
+        
+        if (contactForm) {
+            contactForm.addEventListener('submit', handleContactFormSubmit);
+        }
+
+        async function handleContactFormSubmit(e) {
+            e.preventDefault();
+            
+            clearMessages();
+            
+            if (!validateContactForm()) {
+                return;
+            }
+            
+            const website = document.getElementById('website').value;
+            if (website) {
+                showSuccessMessage();
+                return;
+            }
+            
+            const submitBtn = document.getElementById('contact-submit-btn');
+            const submitText = document.getElementById('contact-submit-text');
+            const submitSpinner = document.getElementById('contact-submit-spinner');
+            
+            try {
+                submitBtn.disabled = true;
+                submitSpinner.classList.remove('hidden');
+                submitText.textContent = 'Sending...';
+                
+                const templateParams = {
+                    to_email: 'gwselectronics@gmail.com, danielgyebi17@gmail.com',
+                    form_type: 'Contact Form',
+                    name: document.getElementById('contact-name').value.trim(),
+                    email: document.getElementById('contact-email').value.trim(),
+                    phone: document.getElementById('contact-phone').value.trim(),
+                    subject: document.getElementById('contact-subject').value.trim(),
+                    message: document.getElementById('contact-message').value.trim(),
+                    product_category: 'N/A',
+                    product_name: 'N/A',
+                    budget: 'N/A',
+                    special_requests: 'N/A'
+                };
+                
+                await emailjs.send('service_hjg23e8', 'template_5s6kp8k', templateParams);
+                
+                showSuccessMessage();
+                document.getElementById('contact-page-form').reset();
+                
+            } catch (error) {
+                console.error('Error submitting form:', error);
+                showErrorMessage('Error sending message. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitSpinner.classList.add('hidden');
+                submitText.textContent = 'Send Message';
+            }
+        }
+
+        function validateContactForm() {
+            let isValid = true;
+            
+            const nameField = document.getElementById('contact-name');
+            const nameError = document.getElementById('contact-name-error');
+            const name = nameField.value.trim();
+            
+            if (!name) {
+                isValid = false;
+                nameField.classList.add('border-red-500');
+                nameError.textContent = 'Name is required';
+                nameError.classList.remove('hidden');
+            } else if (name.length < 2) {
+                isValid = false;
+                nameField.classList.add('border-red-500');
+                nameError.textContent = 'Name must be at least 2 characters';
+                nameError.classList.remove('hidden');
+            } else {
+                nameField.classList.remove('border-red-500');
+                nameError.classList.add('hidden');
+            }
+            
+            const emailField = document.getElementById('contact-email');
+            const emailError = document.getElementById('contact-email-error');
+            const email = emailField.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!email) {
+                isValid = false;
+                emailField.classList.add('border-red-500');
+                emailError.textContent = 'Email is required';
+                emailError.classList.remove('hidden');
+            } else if (!emailRegex.test(email)) {
+                isValid = false;
+                emailField.classList.add('border-red-500');
+                emailError.textContent = 'Please enter a valid email address';
+                emailError.classList.remove('hidden');
+            } else {
+                emailField.classList.remove('border-red-500');
+                emailError.classList.add('hidden');
+            }
+            
+            const subjectField = document.getElementById('contact-subject');
+            const subjectError = document.getElementById('contact-subject-error');
+            const subject = subjectField.value.trim();
+            
+            if (!subject) {
+                isValid = false;
+                subjectField.classList.add('border-red-500');
+                subjectError.textContent = 'Please select a subject';
+                subjectError.classList.remove('hidden');
+            } else {
+                subjectField.classList.remove('border-red-500');
+                subjectError.classList.add('hidden');
+            }
+            
+            const messageField = document.getElementById('contact-message');
+            const messageError = document.getElementById('contact-message-error');
+            const message = messageField.value.trim();
+            
+            if (!message) {
+                isValid = false;
+                messageField.classList.add('border-red-500');
+                messageError.textContent = 'Message is required';
+                messageError.classList.remove('hidden');
+            } else if (message.length < 10) {
+                isValid = false;
+                messageField.classList.add('border-red-500');
+                messageError.textContent = 'Message must be at least 10 characters';
+                messageError.classList.remove('hidden');
+            } else {
+                messageField.classList.remove('border-red-500');
+                messageError.classList.add('hidden');
+            }
+            
+            return isValid;
+        }
+
+        function showSuccessMessage() {
+            const successMessage = document.getElementById('contact-success-message');
+            successMessage.classList.remove('hidden');
+            
+            successMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            setTimeout(() => {
+                successMessage.classList.add('hidden');
+            }, 5000);
+        }
+
+        function clearMessages() {
+            document.getElementById('contact-success-message').classList.add('hidden');
+            document.getElementById('contact-error-message').classList.add('hidden');
+            
+            document.querySelectorAll('[id$="-error"]').forEach(error => {
+                error.classList.add('hidden');
+                error.textContent = '';
+            });
+            
+            document.querySelectorAll('#contact-name, #contact-email, #contact-subject, #contact-message').forEach(field => {
+                field.classList.remove('border-red-500');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -8,7 +8,6 @@ setTimeout(function() {
 
 window.addEventListener('DOMContentLoaded', () => {
 
-  // Load saved theme preference
   const savedTheme = localStorage.getItem('theme');
   if (savedTheme === 'dark') {
     document.body.classList.add('dark');
@@ -16,7 +15,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (themeToggle) {
       themeToggle.querySelector('i').className = 'fa-solid fa-sun';
     }
-    // Update particles for dark mode
+   
     setTimeout(() => {
       if (window.pJSDom && window.pJSDom[0] && window.pJSDom[0].pJS) {
         const pJS = window.pJSDom[0].pJS;
@@ -33,7 +32,7 @@ window.addEventListener('DOMContentLoaded', () => {
           pJS.fn.particlesRefresh();
         }
       }
-    }, 1000); // Wait for particles to initialize
+    }, 1000);
   }
 
   const titleContainer = document.querySelector('.title-container');
