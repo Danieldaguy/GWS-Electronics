@@ -10,10 +10,12 @@
     <meta property="og:image" content="https://picsum.photos/1200/630">
     <meta property="og:url" content="https://gwselectronics.com">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-pO1OmKQ7Fm5g4cwK7f4iD+0eMRhV+0v/lmjdJ+x0/NPV1oil0o7O8H4JYU1W6zEoDuPuc1HSrB6r8+VBz59V3Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/index.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -64,6 +66,14 @@
     </style>
 </head>
 <body class="bg-gray-50">
+    <div id="page-loader" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 text-white">
+        <div class="text-center space-y-4">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 animate-pulse">
+                <i class="fa-solid fa-bolt text-3xl text-white"></i>
+            </div>
+            <p class="text-lg font-semibold">Launching GWS Electronics...</p>
+        </div>
+    </div>
     <!-- Header -->
     <header class="bg-white shadow-md fixed w-full top-0 z-50">
         <nav class="container mx-auto px-4 py-3">
@@ -80,13 +90,20 @@
                     </div>
                 </div>
                 
-                <div class="hidden md:flex space-x-6">
+                <div class="hidden md:flex items-center space-x-4">
                     <a href="index.html" class="text-primary font-semibold hover:text-primary-dark transition-colors">Home</a>
                     <a href="about.html" class="text-gray-600 hover:text-primary transition-colors">About</a>
                     <a href="contact.html" class="text-gray-600 hover:text-primary transition-colors">Contact</a>
+                    <button id="theme-toggle" class="rounded-full border border-slate-300 bg-white p-3 text-slate-800 hover:bg-slate-100 transition-colors" aria-label="Toggle dark mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
                 </div>
                 
-                <button id="mobile-menu-btn" class="md:hidden text-gray-600 hover:text-primary">
+                <div class="flex items-center gap-3 md:hidden">
+                    <button id="theme-toggle-mobile" class="rounded-full border border-slate-300 bg-white p-3 text-slate-800 hover:bg-slate-100 transition-colors" aria-label="Toggle dark mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-primary">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
@@ -103,11 +120,11 @@
     </header>
 
     <!-- Hero Section -->
-    <section class="bg-gradient-to-r from-primary to-blue-600 text-white py-20 mt-16">
-        <div class="container mx-auto px-4 text-center">
-            <h2 class="text-4xl md:text-6xl font-bold mb-6">Your Electronics Destination</h2>
-            <p class="text-xl md:text-2xl mb-8 opacity-90">Quality PC parts, laptops, phones, and more at competitive prices</p>
-            <button onclick="document.getElementById('catalog').scrollIntoView({behavior: 'smooth'})" class="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+    <section class="hero relative overflow-hidden bg-gradient-to-r from-primary to-blue-600 text-white py-20 mt-16">
+        <div class="container mx-auto px-4 text-center relative z-10">
+            <h2 class="text-4xl md:text-6xl font-bold mb-6 fade-in-up delay-1">Your Electronics Destination</h2>
+            <p class="text-xl md:text-2xl mb-8 opacity-90 fade-in-up delay-2">Quality PC parts, laptops, phones, and more at competitive prices</p>
+            <button onclick="document.getElementById('catalog').scrollIntoView({behavior: 'smooth'})" class="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors fade-in-up delay-3">
                 Shop Now
             </button>
         </div>
@@ -116,11 +133,12 @@
     <!-- Product Catalog -->
     <section id="catalog" class="py-16">
         <div class="container mx-auto px-4">
-            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800">Our Product Catalog</h3>
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800 fade-in-up delay-1">Our Product Catalog</h3>
             
             <!-- Filter Buttons -->
             <div class="flex flex-wrap justify-center gap-2 mb-8">
                 <button onclick="filterProducts(event, 'all')" class="filter-btn active bg-primary text-white px-4 py-2 rounded-full hover:bg-primary-dark transition-colors">All</button>
+                <button onclick="filterProducts(event, 'favorites')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors"><i class="fas fa-heart mr-1"></i>Favorites</button>
                 <button onclick="filterProducts(event, 'pc-parts')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">PC Parts</button>
                 <button onclick="filterProducts(event, 'tablets')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Tablets</button>
                 <button onclick="filterProducts(event, 'phones')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Phones</button>
@@ -134,6 +152,11 @@
                 <button onclick="filterProducts(event, 'video-games')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Video Games</button>
                 <button onclick="filterProducts(event, 'collectibles')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Collectibles</button>
                 <button onclick="filterProducts(event, 'extra')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Extra</button>
+            </div>
+            
+            <!-- Search Input -->
+            <div class="mb-8">
+                <input type="text" id="search-input" placeholder="Search products..." class="w-full max-w-md px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
             </div>
             
             <!-- Products Grid -->
@@ -290,6 +313,10 @@
                 <p id="modal-price" class="text-2xl font-bold text-primary mb-6"></p>
                 
                 <div class="space-y-4">
+                    <button id="stripe-buy-btn" onclick="stripeCheckout()" class="w-full bg-slate-900 text-white py-3 rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-stripe text-blue-300"></i>
+                        Buy with Stripe
+                    </button>
                     <button id="ebay-order-btn" onclick="orderViaEbay()" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors">
                         Order via eBay
                     </button>
@@ -463,6 +490,7 @@
 
     <script src="js/main.js"></script>
     <script src="js/homepage-contact.js"></script>
+    <script src="index.js"></script>
     <script>
         // Initialize EmailJS
         emailjs.init('RZf14MO16obWVRkvY');

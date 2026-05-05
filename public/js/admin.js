@@ -14,6 +14,11 @@ const clearListingBtn = document.getElementById('clear-listing-btn');
 const feedbackMessage = document.getElementById('listing-feedback');
 const listingTable = document.getElementById('listing-table');
 const emptyListingMessage = document.getElementById('empty-listing-message');
+const listingSearch = document.getElementById('listing-search');
+const listingFilter = document.getElementById('listing-filter');
+const exportListingsBtn = document.getElementById('export-listings-btn');
+const clearAllListingsBtn = document.getElementById('clear-all-listings-btn');
+const dashboardCards = document.getElementById('dashboard-cards');
 const listingCondition = document.getElementById('listing-condition');
 const notWorkingReason = document.getElementById('not-working-reason');
 const imageDropzone = document.getElementById('listing-image-dropzone');
@@ -23,6 +28,9 @@ const previewImg = document.getElementById('preview-img');
 const clearImageBtn = document.getElementById('clear-image-btn');
 
 let selectedImageFile = null;
+let editingListingId = null;
+let listingSearchQuery = '';
+let listingCategoryFilter = 'all';
 
 const categoryFields = {
     'desktops': [
@@ -155,11 +163,59 @@ function showSection() {
         loginSection.classList.add('hidden');
         dashboardSection.classList.remove('hidden');
         listings = loadListings();
+        updateDashboardCards();
         renderListingTable();
     } else {
         loginSection.classList.remove('hidden');
         dashboardSection.classList.add('hidden');
     }
+}
+
+function getFilteredListings() {
+    const query = listingSearchQuery.toLowerCase();
+    return listings.filter(listing => {
+        const matchesSearch = !query || [listing.title, listing.description, listing.category, listing.specs && Object.values(listing.specs).join(' ')].some(value =>
+            value && value.toLowerCase().includes(query)
+        );
+        const matchesCategory = listingCategoryFilter === 'all' || listing.category === listingCategoryFilter;
+        return matchesSearch && matchesCategory;
+    });
+}
+
+function updateDashboardCards() {
+    const totalProducts = listings.length;
+    const totalValue = listings.reduce((sum, listing) => sum + Number(listing.price || 0), 0);
+    const avgPrice = totalProducts > 0 ? totalValue / totalProducts : 0;
+    const categoryCount = Array.from(new Set(listings.map(listing => listing.category))).length;
+
+    const conditionCounts = listings.reduce((counts, listing) => {
+        const condition = listing.condition || 'unknown';
+        counts[condition] = (counts[condition] || 0) + 1;
+        return counts;
+    }, {});
+
+    dashboardCards.innerHTML = `
+        <div class="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-gray-500">Total Listings</p>
+            <p class="mt-4 text-3xl font-bold text-gray-900">${totalProducts}</p>
+            <p class="mt-2 text-sm text-gray-500">${conditionCounts['new'] || 0} New, ${conditionCounts['like-new'] || 0} Like New</p>
+        </div>
+        <div class="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-gray-500">Inventory Value</p>
+            <p class="mt-4 text-3xl font-bold text-gray-900">$${totalValue.toFixed(2)}</p>
+            <p class="mt-2 text-sm text-gray-500">Current stock value in localStorage</p>
+        </div>
+        <div class="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-gray-500">Average Price</p>
+            <p class="mt-4 text-3xl font-bold text-gray-900">$${avgPrice.toFixed(2)}</p>
+            <p class="mt-2 text-sm text-gray-500">Calculated across all listings</p>
+        </div>
+        <div class="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
+            <p class="text-sm text-gray-500">Categories Active</p>
+            <p class="mt-4 text-3xl font-bold text-gray-900">${categoryCount}</p>
+            <p class="mt-2 text-sm text-gray-500">${Object.entries(conditionCounts).map(([condition, count]) => `${count} ${condition.replace('-', ' ')}`).join(', ')}</p>
+        </div>
+    `;
 }
 
 function setCategoryFields(category) {
@@ -244,35 +300,47 @@ function processImageFile(file) {
 
 function renderListingTable() {
     listingTable.innerHTML = '';
+    const displayedListings = getFilteredListings();
 
-    if (listings.length === 0) {
+    if (displayedListings.length === 0) {
         emptyListingMessage.classList.remove('hidden');
+        emptyListingMessage.textContent = listings.length === 0 ? 'No listings yet. Create one to populate the homepage.' : 'No listings match your search or filter. Try a broader query.';
         return;
     }
 
     emptyListingMessage.classList.add('hidden');
 
-    listings.forEach(listing => {
-        const block = document.createElement('div');
-        block.className = 'rounded-3xl border border-gray-200 bg-white p-5 shadow-sm';
+    displayedListings.forEach(listing => {
         const conditionLabel = listing.condition ? listing.condition.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A';
-        const notWorkingText = listing.notWorkingDetails ? ` (${listing.notWorkingDetails})` : '';
+        const conditionBadge = {
+            'new': 'bg-green-100 text-green-800',
+            'like-new': 'bg-blue-100 text-blue-800',
+            'used': 'bg-yellow-100 text-yellow-800',
+            'not-working': 'bg-red-100 text-red-800'
+        }[listing.condition] || 'bg-gray-100 text-gray-800';
+
+        const block = document.createElement('div');
+        block.className = 'rounded-3xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-lg';
         block.innerHTML = `
             <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                <div class="space-y-1">
-                    <h4 class="text-lg font-semibold text-gray-900">${listing.title}</h4>
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h4 class="text-lg font-semibold text-gray-900">${listing.title}</h4>
+                        <span class="rounded-full px-3 py-1 text-xs font-semibold ${conditionBadge}">${conditionLabel}</span>
+                    </div>
                     <p class="text-sm text-gray-500">Category: <span class="font-medium text-gray-700">${listing.category}</span></p>
                     <p class="text-sm text-gray-500">Price: <span class="font-medium text-gray-700">$${Number(listing.price).toFixed(2)}</span></p>
-                    <p class="text-sm text-gray-500">Condition: <span class="font-medium text-gray-700">${conditionLabel}${notWorkingText}</span></p>
+                    ${listing.notWorkingDetails ? `<p class="text-sm text-red-700">⚠️ ${escapeHtml(listing.notWorkingDetails)}</p>` : ''}
                 </div>
                 <div class="flex gap-3 flex-wrap">
+                    <button data-id="${listing.id}" class="edit-listing-btn rounded-2xl border border-primary bg-primary text-white px-4 py-2 text-sm font-semibold hover:bg-primary-dark transition">Edit</button>
                     <button data-id="${listing.id}" class="delete-listing-btn rounded-2xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 transition">Remove</button>
                 </div>
             </div>
             <div class="mt-4 grid gap-3 md:grid-cols-3">
                 <div class="space-y-2">
-                    ${listing.imageBase64 ? `<img src="${listing.imageBase64}" alt="${listing.title}" class="w-full h-32 object-cover rounded-lg" />` : '<p class="text-gray-400 text-sm">No image</p>'}
-                    <p class="text-sm text-gray-700">${listing.description}</p>
+                    ${listing.imageBase64 ? `<img src="${listing.imageBase64}" alt="${listing.title}" class="w-full h-32 object-cover rounded-lg" />` : '<p class="text-gray-400 text-sm">No image available</p>'}
+                    <p class="text-sm text-gray-700">${escapeHtml(listing.description)}</p>
                 </div>
                 <div class="space-y-2 text-sm text-gray-700">
                     <div class="font-semibold text-gray-900">Specs</div>
@@ -282,14 +350,23 @@ function renderListingTable() {
                     <div class="font-semibold text-gray-900">Details</div>
                     <p><span class="font-medium">ID:</span> ${listing.id}</p>
                     <p><span class="font-medium">Created:</span> ${new Date(listing.createdAt).toLocaleDateString()}</p>
+                    ${listing.updatedAt ? `<p><span class="font-medium">Updated:</span> ${new Date(listing.updatedAt).toLocaleDateString()}</p>` : ''}
                 </div>
             </div>
         `;
         listingTable.appendChild(block);
     });
 
-    document.querySelectorAll('.delete-listing-btn').forEach(button => {
-        button.addEventListener('click', () => {
+    listingTable.querySelectorAll('.edit-listing-btn').forEach(button => {
+        button.addEventListener('click', event => {
+            event.stopPropagation();
+            editListing(button.dataset.id);
+        });
+    });
+
+    listingTable.querySelectorAll('.delete-listing-btn').forEach(button => {
+        button.addEventListener('click', event => {
+            event.stopPropagation();
             const listingId = button.dataset.id;
             removeListing(listingId);
         });
@@ -323,10 +400,80 @@ function escapeHtml(value) {
 }
 
 function removeListing(listingId) {
+    if (!confirm('Are you sure you want to remove this listing?')) {
+        return;
+    }
     listings = listings.filter(entry => String(entry.id) !== String(listingId));
     saveListings();
+    updateDashboardCards();
     renderListingTable();
     showFeedback('Listing removed successfully.', 'green');
+}
+
+function editListing(listingId) {
+    const listing = listings.find(entry => String(entry.id) === String(listingId));
+    if (!listing) return;
+
+    editingListingId = listingId;
+    document.getElementById('listing-title').value = listing.title;
+    listingCategory.value = listing.category;
+    setCategoryFields(listing.category);
+    document.getElementById('listing-price').value = listing.price;
+    listingCondition.value = listing.condition;
+    if (listing.condition === 'not-working') {
+        notWorkingReason.classList.remove('hidden');
+    } else {
+        notWorkingReason.classList.add('hidden');
+    }
+    document.getElementById('not-working-details').value = listing.notWorkingDetails || '';
+    document.getElementById('listing-description').value = listing.description;
+
+    Object.entries(listing.specs || {}).forEach(([key, value]) => {
+        const field = document.getElementById(`spec-${key}`);
+        if (field) field.value = value;
+    });
+
+    if (listing.imageBase64 || listing.image) {
+        previewImg.src = listing.imageBase64 || listing.image;
+        imagePreview.classList.remove('hidden');
+        imageDropzone.classList.add('hidden');
+    }
+
+    saveListingBtn.textContent = 'Update Listing';
+    feedbackMessage.classList.add('hidden');
+}
+
+function exportListings() {
+    if (listings.length === 0) {
+        showFeedback('No listings to export.', 'red');
+        return;
+    }
+
+    const payload = listings.map(listing => ({
+        ...listing,
+        imageBase64: listing.imageBase64 || listing.image,
+    }));
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), listings: payload }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `gwselectronics_listings_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+    showFeedback('Listings exported successfully.', 'green');
+}
+
+function clearAllListings() {
+    if (!confirm('This will remove all listings permanently. Continue?')) {
+        return;
+    }
+    listings = [];
+    saveListings();
+    updateDashboardCards();
+    renderListingTable();
+    showFeedback('All listings have been cleared.', 'green');
 }
 
 function showFeedback(message, type = 'green') {
@@ -361,7 +508,9 @@ function validateListing(data) {
     if (!data.title) return 'Please provide a listing title.';
     if (!data.category) return 'Please select a category.';
     if (!data.price || Number(data.price) < 0) return 'Please provide a valid price.';
-    if (!selectedImageFile) return 'Please select an image.';
+    const existingListing = editingListingId ? listings.find(entry => String(entry.id) === String(editingListingId)) : null;
+    const hasImage = selectedImageFile || (existingListing && (existingListing.imageBase64 || existingListing.image));
+    if (!hasImage) return 'Please select an image.';
     if (!data.description) return 'Please provide a description.';
     if (!data.condition) return 'Please select a condition.';
     if (data.condition === 'not-working' && !data.notWorkingDetails) return 'Please specify what\'s not working.';
@@ -382,6 +531,54 @@ function clearListingForm() {
     imageDropzone.classList.remove('hidden');
     categorySpecsContainer.innerHTML = '';
     feedbackMessage.classList.add('hidden');
+    editingListingId = null;
+    saveListingBtn.textContent = 'Save Listing';
+}
+
+function saveListing(data, imageDataUrl) {
+    const timeStamp = new Date().toISOString();
+    if (editingListingId) {
+        const index = listings.findIndex(entry => String(entry.id) === String(editingListingId));
+        if (index === -1) return;
+        listings[index] = {
+            ...listings[index],
+            title: data.title,
+            name: data.title,
+            category: data.category,
+            price: Number(data.price),
+            imageBase64: imageDataUrl,
+            image: imageDataUrl,
+            description: data.description,
+            condition: data.condition,
+            notWorkingDetails: data.notWorkingDetails,
+            specs: data.specs,
+            updatedAt: timeStamp
+        };
+        showFeedback('Listing updated successfully.', 'green');
+    } else {
+        const newListing = {
+            id: Date.now(),
+            title: data.title,
+            name: data.title,
+            category: data.category,
+            price: Number(data.price),
+            imageBase64: imageDataUrl,
+            image: imageDataUrl,
+            description: data.description,
+            condition: data.condition,
+            notWorkingDetails: data.notWorkingDetails,
+            specs: data.specs,
+            createdAt: timeStamp,
+            updatedAt: timeStamp
+        };
+        listings.unshift(newListing);
+        showFeedback('Listing created successfully. It will appear on the homepage.', 'green');
+    }
+
+    saveListings();
+    updateDashboardCards();
+    renderListingTable();
+    clearListingForm();
 }
 
 function addListing(event) {
@@ -393,29 +590,16 @@ function addListing(event) {
         return;
     }
 
-    const reader = new FileReader();
-    reader.onload = e => {
-        const newListing = {
-            id: Date.now(),
-            title: data.title,
-            category: data.category,
-            price: Number(data.price),
-            imageBase64: e.target.result,
-            image: e.target.result,
-            description: data.description,
-            condition: data.condition,
-            notWorkingDetails: data.notWorkingDetails,
-            specs: data.specs,
-            createdAt: new Date().toISOString()
-        };
+    const existingListing = editingListingId ? listings.find(entry => String(entry.id) === String(editingListingId)) : null;
+    const existingImage = existingListing ? (existingListing.imageBase64 || existingListing.image) : null;
 
-        listings.unshift(newListing);
-        saveListings();
-        renderListingTable();
-        clearListingForm();
-        showFeedback('Listing created successfully. It will appear on the homepage.', 'green');
-    };
-    reader.readAsDataURL(selectedImageFile);
+    if (selectedImageFile) {
+        const reader = new FileReader();
+        reader.onload = e => saveListing(data, e.target.result);
+        reader.readAsDataURL(selectedImageFile);
+    } else {
+        saveListing(data, existingImage);
+    }
 }
 
 async function handleLogin(event) {
@@ -458,6 +642,16 @@ window.addEventListener('DOMContentLoaded', () => {
             notWorkingReason.classList.add('hidden');
         }
     });
+    listingSearch.addEventListener('input', () => {
+        listingSearchQuery = listingSearch.value.trim();
+        renderListingTable();
+    });
+    listingFilter.addEventListener('change', () => {
+        listingCategoryFilter = listingFilter.value;
+        renderListingTable();
+    });
+    exportListingsBtn.addEventListener('click', exportListings);
+    clearAllListingsBtn.addEventListener('click', clearAllListings);
     handleImageDropzone();
     saveListingBtn.addEventListener('click', addListing);
     clearListingBtn.addEventListener('click', clearListingForm);
