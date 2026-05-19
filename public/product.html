@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - GWS Electronics</title>
+    <meta name="description" content="View product details on GWS Electronics.">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-pO1OmKQ7Fm5g4cwK7f4iD+0eMRhV+0v/lmjdJ+x0/NPV1oil0o7O8H4JYU1W6zEoDuPuc1HSrB6r8+VBz59V3Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50">
+    <div id="page-loader" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 text-white">
+        <div class="text-center space-y-4">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/10 animate-pulse">
+                <i class="fa-solid fa-bolt text-3xl text-white"></i>
+            </div>
+            <p class="text-lg font-semibold">Loading product details...</p>
+        </div>
+    </div>
+
+    <header class="bg-white/80 backdrop-blur sticky top-0 z-40 shadow-sm">
+        <nav class="container mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-3 text-slate-900">
+                <div class="bg-primary text-white rounded-lg p-2">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold">GWS Electronics</h1>
+                    <p class="text-xs text-slate-500">Product details</p>
+                </div>
+            </a>
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="text-slate-600 hover:text-slate-900 transition">Home</a>
+                <a href="about.html" class="text-slate-600 hover:text-slate-900 transition">About</a>
+                <a href="contact.html" class="text-slate-600 hover:text-slate-900 transition">Contact</a>
+                <button id="theme-toggle" class="rounded-full border border-slate-300 bg-white p-3 text-slate-800 hover:bg-slate-100 transition-colors" aria-label="Toggle dark mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 py-10">
+        <div id="product-not-found" class="hidden rounded-3xl border border-red-200 bg-red-50 p-12 text-center">
+            <h2 class="text-2xl font-bold text-red-800 mb-4">Product not found</h2>
+            <p class="text-slate-600 mb-6">That product could not be located. Please return to the shop and try a different item.</p>
+            <a href="index.html" class="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-white font-semibold hover:bg-primary-dark transition">
+                <i class="fa-solid fa-arrow-left"></i> Back to Shop
+            </a>
+        </div>
+
+        <section id="product-details" class="hidden space-y-10">
+            <div class="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] items-start">
+                <div class="product-hero rounded-[2rem] bg-slate-900/10 p-6 shadow-lg">
+                    <img id="detail-image" src="https://via.placeholder.com/1200x800?text=Loading..." alt="Product image" class="w-full h-[520px] rounded-[1.8rem] object-cover mb-6 shadow-2xl" />
+                    <div class="flex flex-wrap items-center gap-3 mb-4">
+                        <span id="detail-category" class="product-badge"></span>
+                        <span id="detail-condition" class="product-condition"></span>
+                    </div>
+                    <h1 id="detail-title" class="product-title text-4xl font-bold text-slate-900 mb-4"></h1>
+                    <p id="detail-price" class="text-3xl font-bold text-primary mb-6"></p>
+                    <p id="detail-description" class="text-slate-600 leading-relaxed text-lg"></p>
+                </div>
+
+                <aside class="space-y-5">
+                    <div class="glass-card">
+                        <h2 class="text-xl font-semibold mb-3">Purchase Options</h2>
+                        <button id="stripe-buy-btn" onclick="stripeCheckout()" class="w-full rounded-2xl bg-slate-950 text-white py-3 text-sm font-semibold hover:bg-slate-800 transition flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-stripe text-blue-300"></i>
+                            Buy with Stripe
+                        </button>
+                        <button id="detail-ebay-btn" onclick="orderViaEbay()" class="w-full rounded-2xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-900 hover:bg-slate-100 transition mt-3">
+                            Order via eBay
+                        </button>
+                        <a href="contact.html" class="block text-center rounded-2xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-900 hover:bg-slate-100 transition mt-3">Contact Seller</a>
+                    </div>
+                    <div class="glass-card">
+                        <h2 class="text-xl font-semibold mb-3">Quick Specs</h2>
+                        <div id="detail-specs" class="space-y-3 text-slate-700"></div>
+                    </div>
+                </aside>
+            </div>
+
+            <section class="rounded-[2rem] bg-slate-50 p-8 shadow-lg dark:bg-slate-800">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-3xl font-bold">Similar Products</h2>
+                    <p class="text-sm text-slate-500">More options from this category</p>
+                </div>
+                <div id="similar-products-grid" class="similar-products-grid"></div>
+            </section>
+        </section>
+    </main>
+
+    <!-- Reviews Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800">Customer Reviews</h3>
+            
+            <div id="reviews-list" class="max-w-4xl mx-auto space-y-6">
+                <!-- Reviews will be loaded here -->
+            </div>
+            
+            <div class="max-w-2xl mx-auto mt-12">
+                <h4 class="text-2xl font-semibold mb-6 text-gray-800">Write a Review</h4>
+                <form id="review-form" class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
+                        <div class="flex space-x-1">
+                            <input type="radio" id="star5" name="rating" value="5" class="hidden">
+                            <label for="star5" class="cursor-pointer text-gray-300 hover:text-yellow-400"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star4" name="rating" value="4" class="hidden">
+                            <label for="star4" class="cursor-pointer text-gray-300 hover:text-yellow-400"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star3" name="rating" value="3" class="hidden">
+                            <label for="star3" class="cursor-pointer text-gray-300 hover:text-yellow-400"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star2" name="rating" value="2" class="hidden">
+                            <label for="star2" class="cursor-pointer text-gray-300 hover:text-yellow-400"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star1" name="rating" value="1" class="hidden">
+                            <label for="star1" class="cursor-pointer text-gray-300 hover:text-yellow-400"><i class="fas fa-star"></i></label>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="review-name" class="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                        <input type="text" id="review-name" name="name" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                    <div class="mb-4">
+                        <label for="review-text" class="block text-sm font-medium text-gray-700 mb-2">Review</label>
+                        <textarea id="review-text" name="text" rows="4" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent"></textarea>
+                    </div>
+                    <button type="submit" class="bg-primary text-white px-6 py-2 rounded-md hover:bg-primary-dark transition-colors">Submit Review</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-950 text-slate-200 py-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-sm">GWS Electronics • Built for modern buying experiences.</p>
+        </div>
+    </footer>
+
+    <script src="js/product.js"></script>
+</body>
+</html>

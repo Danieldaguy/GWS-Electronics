@@ -1,67 +1,107 @@
-// Sample product data - can be replaced with API call
-const products = [
-    // PC Parts
-    { id: 1, name: 'AMD Ryzen 7 5700X', category: 'pc-parts', price: 299.99, image: 'https://picsum.photos/300/300?random=1', description: 'High-performance processor for gaming and productivity' },
-    { id: 2, name: 'NVIDIA RTX 4070', category: 'pc-parts', price: 599.99, image: 'https://picsum.photos/300/300?random=2', description: 'Advanced graphics card for gaming and creation' },
-    { id: 3, name: '32GB DDR5 RAM Kit', category: 'pc-parts', price: 199.99, image: 'https://picsum.photos/300/300?random=3', description: 'Fast memory for multitasking and gaming' },
-    
-    // Laptops
-    { id: 4, name: 'Dell XPS 13', category: 'laptops', price: 1299.99, image: 'https://picsum.photos/300/300?random=4', description: 'Ultraportable laptop with stunning display' },
-    { id: 5, name: 'MacBook Pro M3', category: 'laptops', price: 1999.99, image: 'https://picsum.photos/300/300?random=5', description: 'Powerful laptop for creative professionals' },
-    
-    // Phones
-    { id: 6, name: 'iPhone 15 Pro', category: 'phones', price: 999.99, image: 'https://picsum.photos/300/300?random=6', description: 'Latest flagship smartphone from Apple' },
-    { id: 7, name: 'Samsung Galaxy S24', category: 'phones', price: 899.99, image: 'https://picsum.photos/300/300?random=7', description: 'Advanced Android smartphone with great camera' },
-    
-    // Tablets
-    { id: 8, name: 'iPad Pro 12.9', category: 'tablets', price: 1199.99, image: 'https://picsum.photos/300/300?random=8', description: 'Professional tablet with M2 chip' },
-    
-    // Desktops
-    { id: 9, name: 'Pre-built Gaming PC', category: 'desktops', price: 1699.99, image: 'https://picsum.photos/300/300?random=9', description: 'Ready-to-game desktop with RTX 4080' },
-    
-    // Consoles
-    { id: 10, name: 'PlayStation 5', category: 'consoles', price: 499.99, image: 'https://picsum.photos/300/300?random=10', description: 'Latest gaming console from Sony' },
-    { id: 11, name: 'Xbox Series X', category: 'consoles', price: 499.99, image: 'https://picsum.photos/300/300?random=11', description: 'Most powerful gaming console' },
-    
-    // Power Supplies
-    { id: 12, name: '1000W Modular PSU', category: 'power-supplies', price: 149.99, image: 'https://picsum.photos/300/300?random=12', description: 'Reliable power supply for high-end builds' },
-    
-    // Camera
-    { id: 13, name: 'Canon EOS R5', category: 'camera', price: 3899.99, image: 'https://picsum.photos/300/300?random=13', description: 'Professional mirrorless camera' },
-    
-    // Servers
-    { id: 14, name: 'Dell PowerEdge R750', category: 'servers', price: 4999.99, image: 'https://picsum.photos/300/300?random=14', description: 'Enterprise-grade server' },
-    
-    // School Supplies
-    { id: 15, name: 'iPad for Education', category: 'school-supplies', price: 329.99, image: 'https://picsum.photos/300/300?random=15', description: 'Educational tablet for students' },
-    
-    // Video Games
-    { id: 16, name: 'Elden Ring', category: 'video-games', price: 59.99, image: 'https://picsum.photos/300/300?random=16', description: 'Award-winning action RPG' },
-    
-    // Collectibles
-    { id: 17, name: 'Limited Edition Gaming Headset', category: 'collectibles', price: 199.99, image: 'https://picsum.photos/300/300?random=17', description: 'Rare collectible gaming headset' },
-    
-    // Extra
-    { id: 18, name: 'USB-C Hub', category: 'extra', price: 49.99, image: 'https://picsum.photos/300/300?random=18', description: 'Multi-port connectivity hub' },
-];
-
+const PRODUCTS_STORAGE_KEY = 'gwselectronics_products';
+let products = [];
 let currentFilter = 'all';
+let searchTerm = '';
+let useApi = true;
+
+function getStorageProducts() {
+    try {
+        const saved = localStorage.getItem(PRODUCTS_STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+        console.error('Failed to parse local products:', error);
+        return [];
+    }
+}
+
+function setStorageProducts(items) {
+    try {
+        localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(items));
+    } catch (error) {
+        console.error('Failed to save local products:', error);
+    }
+}
+
+async function detectApi() {
+    try {
+        const response = await fetch('/api/products');
+        return response.ok;
+    } catch (error) {
+        return false;
+    }
+}
+
+async function loadProducts() {
+    if (!useApi) {
+        return getStorageProducts();
+    }
+    try {
+        const response = await fetch('/api/products');
+        if (!response.ok) throw new Error('Failed to load products');
+        return await response.json();
+    } catch (error) {
+        console.error('Error loading products:', error);
+        useApi = false;
+        return getStorageProducts();
+    }
+}
+
+function saveProducts() {
+    try {
+        setStorageProducts(products);
+    } catch (error) {
+        console.error('Failed to save products:', error);
+    }
+}
 
 // Initialize the page
-document.addEventListener('DOMContentLoaded', () => {
-    displayProducts(products);
+document.addEventListener('DOMContentLoaded', async () => {
+    useApi = await detectApi();
+    products = await loadProducts();
+    updateDisplay();
     setupMobileMenu();
+    updateHearts();
+    
+    // Search input
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            searchTerm = e.target.value.toLowerCase();
+            updateDisplay();
+        });
+    }
     
     // Add click outside modal to close
-    document.getElementById('product-modal').addEventListener('click', (e) => {
-        if (e.target === document.getElementById('product-modal')) {
-            closeModal();
-        }
-    });
+    const modal = document.getElementById('product-modal');
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    }
 });
 
+// Update display based on filters and search
+function updateDisplay() {
+    let filtered = products;
+    if (currentFilter === 'favorites') {
+        const favorites = JSON.parse(localStorage.getItem('gwselectronics_favorites') || '[]');
+        filtered = filtered.filter(p => favorites.includes(p.id));
+    } else if (currentFilter !== 'all') {
+        filtered = filtered.filter(p => p.category === currentFilter);
+    }
+    if (searchTerm) {
+        filtered = filtered.filter(p => 
+            p.name.toLowerCase().includes(searchTerm) || 
+            p.description.toLowerCase().includes(searchTerm)
+        );
+    }
+    displayProducts(filtered);
+}
+
 // Filter products
-function filterProducts(category) {
+function filterProducts(event, category) {
     currentFilter = category;
     
     // Update button styles
@@ -70,16 +110,13 @@ function filterProducts(category) {
         btn.classList.add('bg-gray-200', 'text-gray-700');
     });
     
-    event.target.classList.add('active', 'bg-primary', 'text-white');
-    event.target.classList.remove('bg-gray-200', 'text-gray-700');
-    
-    // Filter and display products
-    if (category === 'all') {
-        displayProducts(products);
-    } else {
-        const filtered = products.filter(product => product.category === category);
-        displayProducts(filtered);
+    const clickedBtn = event.currentTarget || event.target;
+    if (clickedBtn) {
+        clickedBtn.classList.add('active', 'bg-primary', 'text-white');
+        clickedBtn.classList.remove('bg-gray-200', 'text-gray-700');
     }
+    
+    updateDisplay();
 }
 
 // Display products in grid
@@ -94,34 +131,108 @@ function displayProducts(productsToDisplay) {
     }
     
     noProducts.classList.add('hidden');
-    grid.innerHTML = productsToDisplay.map(product => `
-        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow cursor-pointer" onclick="openModal(${product.id})">
-            <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover">
-            <div class="p-4">
-                <h4 class="font-semibold text-gray-800 mb-2 line-clamp-2">${product.name}</h4>
-                <p class="text-gray-600 text-sm mb-3 line-clamp-2">${product.description}</p>
-                <p class="text-lg font-bold text-primary">${product.price.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
+    grid.innerHTML = productsToDisplay.map(product => {
+        const imageSrc = product.imageBase64 || product.image || 'https://via.placeholder.com/400x300?text=No+Image';
+        const title = product.name || product.title || 'Untitled Product';
+        const conditionClass = product.condition === 'used' ? 'bg-yellow-100 text-yellow-800' : product.condition === 'like-new' ? 'bg-blue-100 text-blue-800' : product.condition === 'not-working' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800';
+        const conditionLabel = product.condition ? product.condition.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown';
+        const isFavorite = JSON.parse(localStorage.getItem('gwselectronics_favorites') || '[]').includes(product.id);
+
+        return `
+        <div class="product-card bg-white rounded-3xl shadow-md overflow-hidden cursor-pointer" onclick="goToProductPage(${product.id})">
+            <div class="relative overflow-hidden h-60">
+                <img src="${imageSrc}" alt="${title}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+                <div class="absolute left-4 top-4 rounded-full bg-slate-900/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+                    ${product.category ? product.category.replace('-', ' ').toUpperCase() : 'GENERAL'}
+                </div>
+                <div class="absolute right-4 top-4">
+                    <i class="fa-heart heart-icon ${isFavorite ? 'fas text-red-500' : 'far text-white'} text-xl cursor-pointer" onclick="toggleFavorite(event, ${product.id})"></i>
+                </div>
+            </div>
+            <div class="p-5 card-content">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                    <h4 class="font-semibold text-gray-900 text-lg line-clamp-2">${title}</h4>
+                    <span class="product-condition ${product.condition || 'new'}">${conditionLabel}</span>
+                </div>
+                <p class="text-sm text-gray-600 line-clamp-3 mb-4">${product.description || 'No description available.'}</p>
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-xl font-bold text-primary">${Number(product.price).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</span>
+                    <button onclick="event.stopPropagation(); openModal(${product.id})" class="rounded-full bg-slate-900 text-white px-4 py-2 text-sm font-semibold hover:bg-slate-800 transition">
+                        Quick View
+                    </button>
+                </div>
             </div>
         </div>
-    `).join('');
+    `;
+    }).join('');
+}
+
+function toggleFavorite(event, id) {
+    event.stopPropagation();
+    let favorites = JSON.parse(localStorage.getItem('gwselectronics_favorites') || '[]');
+    if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+    } else {
+        favorites.push(id);
+    }
+    localStorage.setItem('gwselectronics_favorites', JSON.stringify(favorites));
+    updateHearts();
+}
+
+function updateHearts() {
+    const favorites = JSON.parse(localStorage.getItem('gwselectronics_favorites') || '[]');
+    document.querySelectorAll('.heart-icon').forEach(icon => {
+        const card = icon.closest('.product-card');
+        const onclickStr = card.getAttribute('onclick');
+        const id = parseInt(onclickStr.match(/\d+/)[0]);
+        if (favorites.includes(id)) {
+            icon.classList.add('fas', 'text-red-500');
+            icon.classList.remove('far', 'text-white');
+        } else {
+            icon.classList.add('far', 'text-white');
+            icon.classList.remove('fas', 'text-red-500');
+        }
+    });
+}
+
+function goToProductPage(productId) {
+    window.location.href = `product.html?id=${productId}`;
 }
 
 // Open product modal
 function openModal(productId) {
     const product = products.find(p => p.id === productId);
     if (!product) return;
-    
-    document.getElementById('modal-title').textContent = product.name;
-    document.getElementById('modal-image').src = product.image;
-    document.getElementById('modal-image').alt = product.name;
+    const imageSrc = product.imageBase64 || product.image || 'https://via.placeholder.com/600x400?text=No+Image';
+    const nameText = product.name || product.title || 'Product';
+
+    document.getElementById('modal-title').textContent = nameText;
+    document.getElementById('modal-image').src = imageSrc;
+    document.getElementById('modal-image').alt = nameText;
     document.getElementById('modal-description').textContent = product.description;
-    document.getElementById('modal-price').textContent = product.price.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    document.getElementById('modal-price').textContent = Number(product.price).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
     
     // Store product ID for order buttons
     document.getElementById('ebay-order-btn').dataset.productId = productId;
+    const stripeBtn = document.getElementById('stripe-buy-btn');
+    if (stripeBtn) {
+        stripeBtn.dataset.productId = productId;
+    }
     
     document.getElementById('product-modal').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+}
+
+function stripeCheckout(productId) {
+    const id = productId || document.getElementById('stripe-buy-btn')?.dataset.productId;
+    const product = products.find(p => p.id === Number(id));
+    if (!product) {
+        alert('Unable to load the Stripe purchase flow. Please try again.');
+        return;
+    }
+    // Replace with your actual Stripe checkout URL
+    const stripeUrl = 'https://buy.stripe.com/test_4gw8z6eT8gQ6fS0289';
+    window.open(stripeUrl, '_blank');
 }
 
 // Close product modal
@@ -165,7 +276,7 @@ function showContactForm() {
         };
         
         document.getElementById('product-category').value = categoryMap[product.category] || '';
-        document.getElementById('product-name').value = product.name;
+        document.getElementById('product-name').value = product.name || product.title || '';
     }
     
     openOrderModal(product);
