@@ -2,28 +2,62 @@ const PRODUCTS_STORAGE_KEY = 'gwselectronics_products';
 let products = [];
 let currentFilter = 'all';
 let searchTerm = '';
+let useApi = true;
 
-function loadProducts() {
+function getStorageProducts() {
     try {
         const saved = localStorage.getItem(PRODUCTS_STORAGE_KEY);
         return saved ? JSON.parse(saved) : [];
     } catch (error) {
-        console.error('Failed to load saved products:', error);
+        console.error('Failed to parse local products:', error);
         return [];
+    }
+}
+
+function setStorageProducts(items) {
+    try {
+        localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(items));
+    } catch (error) {
+        console.error('Failed to save local products:', error);
+    }
+}
+
+async function detectApi() {
+    try {
+        const response = await fetch('/api/products');
+        return response.ok;
+    } catch (error) {
+        return false;
+    }
+}
+
+async function loadProducts() {
+    if (!useApi) {
+        return getStorageProducts();
+    }
+    try {
+        const response = await fetch('/api/products');
+        if (!response.ok) throw new Error('Failed to load products');
+        return await response.json();
+    } catch (error) {
+        console.error('Error loading products:', error);
+        useApi = false;
+        return getStorageProducts();
     }
 }
 
 function saveProducts() {
     try {
-        localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
+        setStorageProducts(products);
     } catch (error) {
         console.error('Failed to save products:', error);
     }
 }
 
 // Initialize the page
-document.addEventListener('DOMContentLoaded', () => {
-    products = loadProducts();
+document.addEventListener('DOMContentLoaded', async () => {
+    useApi = await detectApi();
+    products = await loadProducts();
     updateDisplay();
     setupMobileMenu();
     updateHearts();

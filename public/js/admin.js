@@ -27,10 +27,115 @@ const imagePreview = document.getElementById('image-preview');
 const previewImg = document.getElementById('preview-img');
 const clearImageBtn = document.getElementById('clear-image-btn');
 
-let selectedImageFile = null;
-let editingListingId = null;
-let listingSearchQuery = '';
-let listingCategoryFilter = 'all';
+let useApi = true;
+
+function getStorageItems() {
+    try {
+        const saved = localStorage.getItem(LISTINGS_STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+        console.error('Failed to parse local listings:', error);
+        return [];
+    }
+}
+
+function setStorageItems(items) {
+    try {
+        localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(items));
+    } catch (error) {
+        console.error('Failed to save local listings:', error);
+    }
+}
+
+async function detectApi() {
+    try {
+        const response = await fetch('/api/products');
+        return response.ok;
+    } catch (error) {
+        return false;
+    }
+}
+
+async function loadProducts() {
+    if (!useApi) {
+        return getStorageItems();
+    }
+    try {
+        const response = await fetch('/api/products');
+        if (!response.ok) throw new Error('Failed to load products');
+        return await response.json();
+    } catch (error) {
+        console.error('Error loading products:', error);
+        useApi = false;
+        return getStorageItems();
+    }
+}
+
+async function saveProduct(product) {
+    if (!useApi) {
+        const items = getStorageItems();
+        items.unshift(product);
+        setStorageItems(items);
+        return { product };
+    }
+    try {
+        const response = await fetch('/api/products', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(product)
+        });
+        if (!response.ok) throw new Error('Failed to save product');
+        return await response.json();
+    } catch (error) {
+        console.error('Error saving product:', error);
+        useApi = false;
+        return saveProduct(product);
+    }
+}
+
+async function updateProduct(id, product) {
+    if (!useApi) {
+        const items = getStorageItems();
+        const index = items.findIndex(p => String(p.id) === String(id));
+        if (index !== -1) {
+            items[index] = { ...items[index], ...product };
+            setStorageItems(items);
+        }
+        return { product: items[index] };
+    }
+    try {
+        const response = await fetch(`/api/products/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(product)
+        });
+        if (!response.ok) throw new Error('Failed to update product');
+        return await response.json();
+    } catch (error) {
+        console.error('Error updating product:', error);
+        useApi = false;
+        return updateProduct(id, product);
+    }
+}
+
+async function deleteProduct(id) {
+    if (!useApi) {
+        const items = getStorageItems().filter(p => String(p.id) !== String(id));
+        setStorageItems(items);
+        return { success: true };
+    }
+    try {
+        const response = await fetch(`/api/products/${id}`, {
+            method: 'DELETE'
+        });
+        if (!response.ok) throw new Error('Failed to delete product');
+        return await response.json();
+    } catch (error) {
+        console.error('Error deleting product:', error);
+        useApi = false;
+        return deleteProduct(id);
+    }
+}
 
 const categoryFields = {
     'desktops': [
@@ -140,29 +245,18 @@ function clearLogin() {
     sessionStorage.removeItem('gwselectronics_admin_logged_in');
 }
 
-function loadListings() {
-    try {
-        const saved = localStorage.getItem(LISTINGS_STORAGE_KEY);
-        return saved ? JSON.parse(saved) : [];
-    } catch (error) {
-        console.error('Could not load listings:', error);
-        return [];
-    }
+async function loadListings() {
+    return loadProducts();
 }
 
-function saveListings() {
-    try {
-        localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(listings));
-    } catch (error) {
-        console.error('Could not save listings:', error);
-    }
+async function saveListings() {
+    // Not needed anymore, saving is done per product.
 }
 
 function showSection() {
     if (isLoggedIn()) {
         loginSection.classList.add('hidden');
         dashboardSection.classList.remove('hidden');
-        listings = loadListings();
         updateDashboardCards();
         renderListingTable();
     } else {
@@ -399,15 +493,19 @@ function escapeHtml(value) {
     })[match]);
 }
 
-function removeListing(listingId) {
+async function removeListing(listingId) {
     if (!confirm('Are you sure you want to remove this listing?')) {
         return;
     }
-    listings = listings.filter(entry => String(entry.id) !== String(listingId));
-    saveListings();
-    updateDashboardCards();
-    renderListingTable();
-    showFeedback('Listing removed successfully.', 'green');
+    try {
+        await deleteProduct(listingId);
+        listings = await loadListings();
+        updateDashboardCards();
+        renderListingTable();
+        showFeedback('Listing removed successfully.', 'green');
+    } catch (error) {
+        showFeedback('Failed to remove listing. Please try again.', 'red');
+    }
 }
 
 function editListing(listingId) {
@@ -465,15 +563,21 @@ function exportListings() {
     showFeedback('Listings exported successfully.', 'green');
 }
 
-function clearAllListings() {
+async function clearAllListings() {
     if (!confirm('This will remove all listings permanently. Continue?')) {
         return;
     }
-    listings = [];
-    saveListings();
-    updateDashboardCards();
-    renderListingTable();
-    showFeedback('All listings have been cleared.', 'green');
+    try {
+        for (const listing of listings) {
+            await deleteProduct(listing.id);
+        }
+        listings = [];
+        updateDashboardCards();
+        renderListingTable();
+        showFeedback('All listings have been cleared.', 'green');
+    } catch (error) {
+        showFeedback('Failed to clear listings. Please try again.', 'red');
+    }
 }
 
 function showFeedback(message, type = 'green') {
@@ -535,53 +639,62 @@ function clearListingForm() {
     saveListingBtn.textContent = 'Save Listing';
 }
 
-function saveListing(data, imageDataUrl) {
+async function saveListing(data, imageDataUrl) {
+    console.log('saveListing called with data:', data);
     const timeStamp = new Date().toISOString();
-    if (editingListingId) {
-        const index = listings.findIndex(entry => String(entry.id) === String(editingListingId));
-        if (index === -1) return;
-        listings[index] = {
-            ...listings[index],
-            title: data.title,
-            name: data.title,
-            category: data.category,
-            price: Number(data.price),
-            imageBase64: imageDataUrl,
-            image: imageDataUrl,
-            description: data.description,
-            condition: data.condition,
-            notWorkingDetails: data.notWorkingDetails,
-            specs: data.specs,
-            updatedAt: timeStamp
-        };
-        showFeedback('Listing updated successfully.', 'green');
-    } else {
-        const newListing = {
-            id: Date.now(),
-            title: data.title,
-            name: data.title,
-            category: data.category,
-            price: Number(data.price),
-            imageBase64: imageDataUrl,
-            image: imageDataUrl,
-            description: data.description,
-            condition: data.condition,
-            notWorkingDetails: data.notWorkingDetails,
-            specs: data.specs,
-            createdAt: timeStamp,
-            updatedAt: timeStamp
-        };
-        listings.unshift(newListing);
-        showFeedback('Listing created successfully. It will appear on the homepage.', 'green');
-    }
+    try {
+        if (editingListingId) {
+            console.log('Updating listing:', editingListingId);
+            const updatedData = {
+                title: data.title,
+                name: data.title,
+                category: data.category,
+                price: Number(data.price),
+                imageBase64: imageDataUrl,
+                image: imageDataUrl,
+                description: data.description,
+                condition: data.condition,
+                notWorkingDetails: data.notWorkingDetails,
+                specs: data.specs,
+                updatedAt: timeStamp
+            };
+            await updateProduct(editingListingId, updatedData);
+            showFeedback('Listing updated successfully.', 'green');
+        } else {
+            console.log('Creating new listing');
+            const newListing = {
+                id: Date.now(),
+                title: data.title,
+                name: data.title,
+                category: data.category,
+                price: Number(data.price),
+                imageBase64: imageDataUrl,
+                image: imageDataUrl,
+                description: data.description,
+                condition: data.condition,
+                notWorkingDetails: data.notWorkingDetails,
+                specs: data.specs,
+                createdAt: timeStamp,
+                updatedAt: timeStamp
+            };
+            console.log('New listing object:', newListing);
+            await saveProduct(newListing);
+            showFeedback('Listing created successfully. It will appear on the homepage.', 'green');
+        }
 
-    saveListings();
-    updateDashboardCards();
-    renderListingTable();
-    clearListingForm();
+        console.log('Loading listings after save...');
+        listings = await loadListings();
+        console.log('Listings loaded, updating dashboard');
+        updateDashboardCards();
+        renderListingTable();
+        clearListingForm();
+    } catch (error) {
+        console.error('saveListing error:', error);
+        showFeedback('Failed to save listing. Error: ' + error.message, 'red');
+    }
 }
 
-function addListing(event) {
+async function addListing(event) {
     event.preventDefault();
     const data = gatherListingData();
     const error = validateListing(data);
@@ -594,11 +707,20 @@ function addListing(event) {
     const existingImage = existingListing ? (existingListing.imageBase64 || existingListing.image) : null;
 
     if (selectedImageFile) {
-        const reader = new FileReader();
-        reader.onload = e => saveListing(data, e.target.result);
-        reader.readAsDataURL(selectedImageFile);
+        try {
+            const imageDataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(selectedImageFile);
+            });
+            await saveListing(data, imageDataUrl);
+        } catch (err) {
+            console.error('Image reading error:', err);
+            showFeedback('Failed to read image file.', 'red');
+        }
     } else {
-        saveListing(data, existingImage);
+        await saveListing(data, existingImage);
     }
 }
 
@@ -631,7 +753,8 @@ function handleLogout() {
     showSection();
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
+    // Attach login listener first, before loading listings
     loginForm.addEventListener('submit', handleLogin);
     logoutBtn.addEventListener('click', handleLogout);
     listingCategory.addEventListener('change', () => setCategoryFields(listingCategory.value));
@@ -655,5 +778,19 @@ window.addEventListener('DOMContentLoaded', () => {
     handleImageDropzone();
     saveListingBtn.addEventListener('click', addListing);
     clearListingBtn.addEventListener('click', clearListingForm);
+
+    useApi = await detectApi();
+    if (!useApi) {
+        showFeedback('API not available. Running in localStorage mode for Vercel/static hosting.', 'green');
+    }
+
+    try {
+        listings = await loadListings();
+    } catch (error) {
+        console.error('Failed to load listings:', error);
+        listings = [];
+        showFeedback('Could not load listings. Saving will still work locally.', 'red');
+    }
+
     showSection();
 });
